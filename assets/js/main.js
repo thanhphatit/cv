@@ -27,42 +27,26 @@ navLink.forEach((n) =>
 )
 
 /*==================== SCROLL SECTIONS ACTIVE LINK ====================*/
-
-function linkAction() {
-  const navMenu = document.getElementById('nav-menu')
-  // When we click on each nav__link, we remove the show-menu class
-  navMenu.classList.remove('show-menu')
-}
-navLink.forEach((n) =>
-  n.addEventListener('click', linkAction)
-)
-
-/*==================== SCROLL SECTIONS ACTIVE LINK ====================*/
 const sections = document.querySelectorAll('section[id]')
 
 function scrollActive() {
-  const scrollY = window.pageYOffset
+  const scrollY = window.scrollY
 
   sections.forEach((current) => {
     const sectionHeight = current.offsetHeight
     const sectionTop = current.offsetTop - 50
-    sectionId = current.getAttribute('id')
+    const sectionId = current.getAttribute('id')
+    const navItem = document.querySelector('.nav__menu a[href*=' + sectionId + ']')
+
+    if (!navItem) return
 
     if (
       scrollY > sectionTop &&
       scrollY <= sectionTop + sectionHeight
     ) {
-      document
-        .querySelector(
-          '.nav__menu a[href*=' + sectionId + ']'
-        )
-        .classList.add('active-link')
+      navItem.classList.add('active-link')
     } else {
-      document
-        .querySelector(
-          '.nav__menu a[href*=' + sectionId + ']'
-        )
-        .classList.remove('active-link')
+      navItem.classList.remove('active-link')
     }
   })
 }
@@ -71,10 +55,11 @@ window.addEventListener('scroll', scrollActive)
 /*==================== SHOW SCROLL TOP ====================*/
 
 function scrollTop() {
-  const scrollTop = document.getElementById('scroll-top')
-  if (this.scrollY >= 200)
-    scrollTop.classList.add('show-scroll')
-  else scrollTop.classList.remove('show-scroll')
+  const scrollTopEl = document.getElementById('scroll-top')
+  if (!scrollTopEl) return
+  if (window.scrollY >= 200)
+    scrollTopEl.classList.add('show-scroll')
+  else scrollTopEl.classList.remove('show-scroll')
 }
 window.addEventListener('scroll', scrollTop)
 
@@ -94,12 +79,12 @@ const getCurrentTheme = () =>
     ? 'dark'
     : 'light'
 const getCurrentIcon = () =>
-  themeButton.classList.contains(iconTheme)
+  themeButton && themeButton.classList.contains(iconTheme)
     ? 'bx-moon'
     : 'bx-sun'
 
 // We validate if the user previously chose a topic
-if (selectedTheme) {
+if (selectedTheme && themeButton) {
   document.body.classList[
     selectedTheme === 'dark' ? 'add' : 'remove'
   ](darkTheme)
@@ -109,14 +94,16 @@ if (selectedTheme) {
 }
 
 // Activate / deactivate the theme manually with the button
-themeButton.addEventListener('click', () => {
-  // Add or remove the dark / icon theme
-  document.body.classList.toggle(darkTheme)
-  themeButton.classList.toggle(iconTheme)
-  // We save the theme and the current icon that the user chose
-  localStorage.setItem('selected-theme', getCurrentTheme())
-  localStorage.setItem('selected-icon', getCurrentIcon())
-})
+if (themeButton) {
+  themeButton.addEventListener('click', () => {
+    // Add or remove the dark / icon theme
+    document.body.classList.toggle(darkTheme)
+    themeButton.classList.toggle(iconTheme)
+    // We save the theme and the current icon that the user chose
+    localStorage.setItem('selected-theme', getCurrentTheme())
+    localStorage.setItem('selected-icon', getCurrentIcon())
+  })
+}
 
 /*==================== REDUCE THE SIZE AND PRINT ON AN A4 SHEET ====================*/
 
@@ -132,28 +119,74 @@ function removeScale() {
 
 /*==================== GENERATE PDF ====================*/
 let areaCV = document.getElementById('area-cv')
-
 let resumeButton = document.getElementById('resume-button')
-
-const pdfOptions = {
-  margin: 0,
-  filename: 'CVThanhPhatIT.pdf',
-  image: { type: 'png', quality: 1 },
-  html2canvas: { scale: 4 },
-  jsPDF: { format: 'a4', orientation: 'portrait' },
-  pagebreak: {
-    mode: ['css', 'legacy'],
-    before: '.pdf-break',
-    avoid: ['.exp-project', '.education__content', '.certificate__content',
-            '.freelancer__content', '.references__content', '.knowledge__content'],
-  },
-}
+let resumeButtonMobile = document.getElementById('resume-button-mobile')
+let isGeneratingPdf = false
 
 function generateResume() {
-  html2pdf(areaCV, pdfOptions)
-}
-resumeButton.addEventListener('click', () => {
+  if (isGeneratingPdf) return
+  isGeneratingPdf = true
+
+  const wasDarkTheme = document.body.classList.contains(darkTheme)
+  if (wasDarkTheme) {
+    document.body.classList.remove(darkTheme)
+  }
+
   scaleCV()
-  generateResume()
-  setTimeout(removeScale, 5000)
-})
+
+  const cleanup = () => {
+    removeScale()
+    if (wasDarkTheme) {
+      document.body.classList.add(darkTheme)
+    }
+    isGeneratingPdf = false
+  }
+
+  requestAnimationFrame(() => {
+    const rect = areaCV.getBoundingClientRect()
+    const width = Math.ceil(rect.width)
+    const height = Math.ceil(Math.max(areaCV.scrollHeight, rect.height))
+
+    const pdfOptions = {
+      margin: 0,
+      filename: 'CVThanhPhatIT.pdf',
+      image: { type: 'jpeg', quality: 0.88 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        scrollX: 0,
+        scrollY: 0,
+        windowWidth: Math.max(window.innerWidth, 1024),
+      },
+      jsPDF: {
+        unit: 'px',
+        format: [width, height + 1],
+        orientation: height >= width ? 'portrait' : 'landscape',
+        compress: true,
+        hotfixes: ['px_scaling'],
+      },
+      pagebreak: { mode: [] },
+    }
+
+    html2pdf()
+      .set(pdfOptions)
+      .from(areaCV)
+      .save()
+      .then(cleanup)
+      .catch((err) => {
+        console.error('PDF generation failed:', err)
+        cleanup()
+      })
+  })
+}
+
+if (resumeButton) {
+  resumeButton.addEventListener('click', generateResume)
+}
+
+if (resumeButtonMobile) {
+  resumeButtonMobile.addEventListener('click', (e) => {
+    e.preventDefault()
+    generateResume()
+  })
+}

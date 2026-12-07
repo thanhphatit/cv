@@ -6,13 +6,15 @@
 
 ## CV
 
-![CV](preview.png)
+[View Live CV](https://cv.itblognote.com)
 
 ## How to launch locally?
 
 1. `git clone https://github.com/thanhphatit/cv.git`
 2. `cd cv`
 3. Launch `index.html`
+
+python3 -m http.server 5500
 
 *I personally use the VS Code `Live Server` extension, so it runs on `localhost:5500`.*
 
