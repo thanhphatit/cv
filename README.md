@@ -12,9 +12,12 @@
 
 1. `git clone https://github.com/thanhphatit/cv.git`
 2. `cd cv`
-3. Launch `index.html`
+3. Run locally without browser cache:
 
-python3 -m http.server 5500
+```bash
+./run-local.sh        # default port 5500 -> http://localhost:5500
+./run-local.sh 8080   # optional custom port
+```
 
 *I personally use the VS Code `Live Server` extension, so it runs on `localhost:5500`.*
 
