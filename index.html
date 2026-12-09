@@ -32,7 +32,7 @@
     <meta property="twitter:image" content="https://cv.itblognote.com/assets/img/logo.png" />
 
     <!--========== CSS ==========-->
-    <link rel="stylesheet" href="assets/css/styles.css?v=20261207" />
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261209" />
     <title>CV-THANHPHATIT</title>
 </head>
 
@@ -659,6 +659,36 @@
         </div>
     </main>
 
+    <!--========== DOWNLOAD PDF MODAL ==========-->
+    <div class="pdf-modal" id="pdf-modal" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title" hidden>
+        <div class="pdf-modal__backdrop" data-close-modal></div>
+        <div class="pdf-modal__dialog">
+            <div class="pdf-modal__header">
+                <h3 class="pdf-modal__title" id="pdf-modal-title">Download Resume</h3>
+                <button type="button" class="pdf-modal__close" aria-label="Close" data-close-modal>
+                    <i class="bx bx-x"></i>
+                </button>
+            </div>
+            <p class="pdf-modal__subtitle">Select your preferred PDF format:</p>
+            <div class="pdf-modal__options">
+                <button type="button" class="pdf-modal__option" data-pdf-mode="single">
+                    <i class="bx bx-file pdf-modal__option-icon"></i>
+                    <span class="pdf-modal__option-body">
+                        <span class="pdf-modal__option-title">Digital View</span>
+                        <span class="pdf-modal__option-desc">Seamless single page, best for viewing on screen</span>
+                    </span>
+                </button>
+                <button type="button" class="pdf-modal__option" data-pdf-mode="paged">
+                    <i class="bx bx-copy-alt pdf-modal__option-icon"></i>
+                    <span class="pdf-modal__option-body">
+                        <span class="pdf-modal__option-title">Print Ready (A4)</span>
+                        <span class="pdf-modal__option-desc">Standard multi-page A4, best for printing &amp; job portals</span>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!--========== SCROLL TOP ==========-->
     <a href="#" class="scrolltop" id="scroll-top">
         <i class="bx bxs-chevron-up scrolltop__icon"></i>
@@ -666,7 +696,7 @@
     <!--========== HTML2PDF ==========-->
     <script src="assets/js/html2pdf.bundle.min.js"></script>
     <!--========== MAIN JS ==========-->
-    <script src="assets/js/main.js?v=20261207"></script>
+    <script src="assets/js/main.js?v=20261209"></script>
     <!--========== YA Metrika ==========-->
     <script type="text/javascript">
         (function (m, e, t, r, i, k, a) {

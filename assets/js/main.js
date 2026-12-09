@@ -107,23 +107,88 @@ if (themeButton) {
 
 /*==================== REDUCE THE SIZE AND PRINT ON AN A4 SHEET ====================*/
 
-function scaleCV() {
+function scaleCV(mode) {
   document.body.classList.add('scale-cv')
+  if (mode === 'paged') {
+    document.body.classList.add('scale-cv--paged')
+  }
 }
 
 /*==================== REMOVE THE SIZE WHEN THE CV IS DOWNLOADED ====================*/
 
 function removeScale() {
-  document.body.classList.remove('scale-cv')
+  document.body.classList.remove('scale-cv', 'scale-cv--paged')
 }
 
 /*==================== GENERATE PDF ====================*/
 let areaCV = document.getElementById('area-cv')
 let resumeButton = document.getElementById('resume-button')
 let resumeButtonMobile = document.getElementById('resume-button-mobile')
+let pdfModal = document.getElementById('pdf-modal')
 let isGeneratingPdf = false
 
-function generateResume() {
+function buildPdfOptions(mode, width, height) {
+  if (mode === 'paged') {
+    return {
+      margin: [18, 0],
+      filename: 'CVThanhPhatIT-A4.pdf',
+      image: { type: 'jpeg', quality: 0.9 },
+      html2canvas: {
+        scale: 1.4,
+        useCORS: true,
+        scrollX: 0,
+        scrollY: 0,
+        windowWidth: Math.max(window.innerWidth, 1024),
+      },
+      jsPDF: {
+        unit: 'px',
+        format: [794, 1123],
+        orientation: 'portrait',
+        compress: true,
+        hotfixes: ['px_scaling'],
+      },
+      pagebreak: {
+        mode: ['css'],
+        avoid: [
+          '.home',
+          '.social',
+          '.profile',
+          '.skills',
+          '.languages',
+          '.interests',
+          '.education__content',
+          '.experience__content',
+          '.certificate__content',
+          '.freelancer__content',
+          '.references',
+        ],
+      },
+    }
+  }
+
+  return {
+    margin: 0,
+    filename: 'CVThanhPhatIT.pdf',
+    image: { type: 'jpeg', quality: 0.88 },
+    html2canvas: {
+      scale: 2,
+      useCORS: true,
+      scrollX: 0,
+      scrollY: 0,
+      windowWidth: Math.max(window.innerWidth, 1024),
+    },
+    jsPDF: {
+      unit: 'px',
+      format: [width, height + 1],
+      orientation: height >= width ? 'portrait' : 'landscape',
+      compress: true,
+      hotfixes: ['px_scaling'],
+    },
+    pagebreak: { mode: [] },
+  }
+}
+
+function generateResume(mode = 'single') {
   if (isGeneratingPdf) return
   isGeneratingPdf = true
 
@@ -132,7 +197,7 @@ function generateResume() {
     document.body.classList.remove(darkTheme)
   }
 
-  scaleCV()
+  scaleCV(mode)
 
   const cleanup = () => {
     removeScale()
@@ -146,27 +211,7 @@ function generateResume() {
     const rect = areaCV.getBoundingClientRect()
     const width = Math.ceil(rect.width)
     const height = Math.ceil(Math.max(areaCV.scrollHeight, rect.height))
-
-    const pdfOptions = {
-      margin: 0,
-      filename: 'CVThanhPhatIT.pdf',
-      image: { type: 'jpeg', quality: 0.88 },
-      html2canvas: {
-        scale: 2,
-        useCORS: true,
-        scrollX: 0,
-        scrollY: 0,
-        windowWidth: Math.max(window.innerWidth, 1024),
-      },
-      jsPDF: {
-        unit: 'px',
-        format: [width, height + 1],
-        orientation: height >= width ? 'portrait' : 'landscape',
-        compress: true,
-        hotfixes: ['px_scaling'],
-      },
-      pagebreak: { mode: [] },
-    }
+    const pdfOptions = buildPdfOptions(mode, width, height)
 
     html2pdf()
       .set(pdfOptions)
@@ -180,13 +225,47 @@ function generateResume() {
   })
 }
 
+function openPdfModal() {
+  if (isGeneratingPdf || !pdfModal) return
+  pdfModal.hidden = false
+}
+
+function closePdfModal() {
+  if (!pdfModal) return
+  pdfModal.hidden = true
+}
+
 if (resumeButton) {
-  resumeButton.addEventListener('click', generateResume)
+  resumeButton.addEventListener('click', () => {
+    if (pdfModal) openPdfModal()
+    else generateResume('single')
+  })
 }
 
 if (resumeButtonMobile) {
   resumeButtonMobile.addEventListener('click', (e) => {
     e.preventDefault()
-    generateResume()
+    if (pdfModal) openPdfModal()
+    else generateResume('single')
+  })
+}
+
+if (pdfModal) {
+  pdfModal.querySelectorAll('[data-close-modal]').forEach((el) => {
+    el.addEventListener('click', closePdfModal)
+  })
+
+  pdfModal.querySelectorAll('[data-pdf-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.getAttribute('data-pdf-mode')
+      closePdfModal()
+      generateResume(mode)
+    })
+  })
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !pdfModal.hidden) {
+      closePdfModal()
+    }
   })
 }
