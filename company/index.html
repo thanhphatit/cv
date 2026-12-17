@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CV - DANG THANH PHAT</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicons/favicon-32x32.png" />
+    <link rel="stylesheet" href="assets/css/studio.css" />
+</head>
+
+<body>
+    <header class="studio-toolbar" data-html2canvas-ignore="true">
+        <div class="studio-toolbar__controls">
+            <label class="studio-field">
+                Template
+                <select id="ctrl-template">
+                    <option value="fpt-doc">FPT Portrait (A4)</option>
+                    <option value="fpt-slide">FPT Landscape (2-Col)</option>
+                </select>
+            </label>
+
+            <label class="studio-field">
+                Language
+                <select id="ctrl-lang">
+                    <option value="en">English (EN)</option>
+                    <option value="ja">Japanese (JA)</option>
+                    <option value="vi">Vietnamese (VI)</option>
+                </select>
+            </label>
+
+            <label class="studio-field">
+                Icons
+                <select id="ctrl-icons">
+                    <option value="svg" selected>Modern SVG</option>
+                    <option value="classic">Classic (● ★ ✔)</option>
+                    <option value="minimal">Minimal (– ·)</option>
+                </select>
+            </label>
+
+            <label class="studio-field">
+                Logo
+                <select id="ctrl-logo">
+                    <option value="fpt">FPT Software</option>
+                    <option value="none">No Logo</option>
+                    <option value="custom">Upload Logo...</option>
+                </select>
+            </label>
+            <input type="file" id="ctrl-logo-file" accept="image/*" hidden />
+
+            <label class="studio-check" title="Mask client names for NDA/Japanese profiles">
+                <input type="checkbox" id="ctrl-mask" />
+                Mask Clients
+            </label>
+
+            <label class="studio-check" title="Include Freelance section (SMPSoft is always excluded)">
+                <input type="checkbox" id="ctrl-freelance" checked />
+                Freelance
+            </label>
+
+            <label class="studio-check" title="Show candidate photo">
+                <input type="checkbox" id="ctrl-avatar" />
+                Avatar
+            </label>
+        </div>
+
+        <div class="studio-actions">
+            <button type="button" class="studio-btn" id="btn-reload">Reload</button>
+            <button type="button" class="studio-btn studio-btn--indigo" id="btn-export-docx">Export DOCX</button>
+            <button type="button" class="studio-btn studio-btn--primary" id="btn-export-pdf">Export PDF</button>
+            <button type="button" class="studio-btn studio-btn--green" id="btn-export-png">Export PNG</button>
+            <button type="button" class="studio-btn" id="btn-print">Print</button>
+        </div>
+    </header>
+
+    <main class="studio-workspace">
+        <div id="cv-stage"></div>
+    </main>
+
+    <script src="../assets/js/html2pdf.bundle.min.js"></script>
+    <script src="assets/js/parser.js"></script>
+    <script src="assets/js/i18n.js"></script>
+    <script src="assets/js/docx-exporter.js"></script>
+    <script src="assets/js/studio.js"></script>
+</body>
+
+</html>
